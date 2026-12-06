@@ -58,9 +58,9 @@
   ]
 }
 </script>
-<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./theme.js"></script><script src="./config.js" defer></script><script src="./analytics.js" defer></script><script src="./language.js" defer></script><script src="./app.js" defer></script></head><body>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./cek-servis/status.css"><script src="./theme.js"></script><script src="./config.js" defer></script><script src="./analytics.js" defer></script><script src="./language.js" defer></script><script src="./cek-servis/status.js" defer></script><script src="./app.js" defer></script></head><body>
 <a class="skip" href="#utama">Lewati ke konten</a>
-<header><a class="brand" href="#utama" aria-label="BITER beranda"><img src="./logo.svg" width="150" height="75" alt="BITER Services Solution"></a><div class="header-controls"><button id="language-switch" type="button" lang="en" aria-label="Switch to English">EN</button><button id="theme" type="button" aria-label="Mode gelap" aria-pressed="false"><span aria-hidden="true" class="theme-moon">☾</span><span aria-hidden="true" class="theme-sun">☀</span></button><button id="menu" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu navigasi"><span aria-hidden="true"></span></button></div><nav id="nav"><a href="#anatomi">Anatomi</a><a href="#layanan">Layanan</a><a href="#profil">Daftar Servis</a><a href="#ulasan">Ulasan</a><a href="#lokasi">Lokasi</a><a class="navcta" href="#konsultasi">Konsultasi</a></nav></header>
+<header><a class="brand" href="#utama" aria-label="BITER beranda"><img src="./logo.svg" width="150" height="75" alt="BITER Services Solution"></a><div class="header-controls"><button id="language-switch" type="button" lang="en" aria-label="Switch to English">EN</button><button id="theme" type="button" aria-label="Mode gelap" aria-pressed="false"><span aria-hidden="true" class="theme-moon">☾</span><span aria-hidden="true" class="theme-sun">☀</span></button><button id="menu" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu navigasi"><span aria-hidden="true"></span></button></div><nav id="nav"><a href="#anatomi">Anatomi</a><a href="#layanan">Layanan</a><a href="#profil">Daftar Servis</a><a href="#cek-servis">Cek Status</a><a href="#ulasan">Ulasan</a><a href="#lokasi">Lokasi</a><a class="navcta" href="#konsultasi">Konsultasi</a></nav></header>
 <main id="utama">
 <section class="workshop-hero" aria-labelledby="hero-title">
   <div class="wrap workshop-copy">
@@ -177,6 +177,61 @@
       <li><button type="button" aria-expanded="false" aria-controls="stage-note-3"><span aria-hidden="true">03</span>Perbaikan</button><p id="stage-note-3" hidden>Perbaikan langsung dikerjakan dengan teliti sesuai tindakan dan biaya yang sudah disepakati.</p></li>
       <li><button type="button" aria-expanded="false" aria-controls="stage-note-4"><span aria-hidden="true">04</span>Ambil &amp; garansi</button><p id="stage-note-4" hidden>Perangkat siap diambil setelah lolos pengujian pada semua fungsi, lengkap dengan perlindungan garansi servis sesuai ketentuan</p></li>
     </ol>
+  </div>
+</section>
+<section class="tracking-section" id="cek-servis" aria-labelledby="tracking-title">
+  <div class="wrap tracking-layout">
+    <div class="tracking-intro">
+      <h2 id="tracking-title">Cek status servis</h2>
+      <p>Masukkan kode tiket dari nota atau pesan WhatsApp BITER untuk melihat status servis.</p>
+      <div class="tracking-bench" aria-hidden="true">
+        <img class="tracking-tool tracking-driver" src="./doodle-precision-tools.svg" alt="" width="216" height="108" loading="lazy">
+        <img class="tracking-tool tracking-chip" src="./doodle-chip.svg" alt="" width="228" height="130" loading="lazy">
+        <div class="tracking-paper">
+          <span class="tracking-paper-brand">BITER</span>
+          <span class="tracking-paper-code">BTR-261115-ABCD</span>
+          <span class="tracking-paper-lines"></span>
+        </div>
+        <span class="tracking-lens"></span>
+      </div>
+      <details class="tracking-guide">
+        <summary>Di mana kode tiket saya?</summary>
+        <p>Cari kode berawalan BTR di bagian atas nota servis atau di pesan WhatsApp saat perangkat diterima.</p>
+      </details>
+    </div>
+
+    <div>
+      <form class="tracking-form" method="post" aria-labelledby="tracking-form-title">
+        <h3 id="tracking-form-title">Cari tiket servis</h3>
+        <div class="tracking-field">
+          <label for="tracking-code">Kode tiket</label>
+          <input id="tracking-code" type="text" name="code" placeholder="BTR-261115-ABCD" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        </div>
+        <div>
+          <button class="button tracking-submit" type="submit" disabled>Lihat status</button>
+          <p class="tracking-feedback" role="status" aria-live="polite"></p>
+        </div>
+        <noscript><p>Aktifkan JavaScript untuk mengecek status servis.</p></noscript>
+      </form>
+
+      <section class="tracking-result" aria-labelledby="tracking-result-title" hidden tabindex="-1">
+        <p class="tracking-result-label">Status terakhir</p>
+        <h3 id="tracking-result-title"></h3>
+        <p class="tracking-description"></p>
+        <div class="tracking-progress" hidden>
+          <ol class="tracking-steps" aria-label="Tahapan servis">
+            <li><button type="button" data-phase="received" aria-controls="tracking-phase-detail" aria-pressed="false"><span class="tracking-step-dot" aria-hidden="true"></span><span>Diterima</span></button></li>
+            <li><button type="button" data-phase="working" aria-controls="tracking-phase-detail" aria-pressed="false"><span class="tracking-step-dot" aria-hidden="true"></span><span>Pengecekan &amp; servis</span></button></li>
+            <li><button type="button" data-phase="finished" aria-controls="tracking-phase-detail" aria-pressed="false"><span class="tracking-step-dot" aria-hidden="true"></span><span>Selesai</span></button></li>
+          </ol>
+          <p id="tracking-phase-detail" aria-live="polite"></p>
+        </div>
+      </section>
+      <div class="tracking-help">
+        <p>Butuh bantuan dengan tiketmu?</p>
+        <a class="textlink" href="#konsultasi">Hubungi BITER</a>
+      </div>
+    </div>
   </div>
 </section>
 <section class="reviews" id="ulasan"><div class="wrap"><h2 id="review-heading">Apa kata pelanggan BITER?</h2><p id="review-status" role="status">Lihat pengalaman pelanggan melalui Google Maps.</p><div class="review-carousel" id="review-carousel" hidden><button class="review-prev" id="review-prev" type="button" aria-label="Ulasan sebelumnya" aria-controls="reviews"><span aria-hidden="true"></span></button><div id="reviews" class="review-grid" tabindex="0" role="region" aria-labelledby="review-heading"></div><button class="review-next" id="review-next" type="button" aria-label="Ulasan berikutnya" aria-controls="reviews"><span aria-hidden="true"></span></button></div><p id="review-attributions" hidden></p><div class="review-actions"><a id="review-link" class="textlink" href="https://search.google.com/local/reviews?placeid=ChIJuWX1q0OXaS4RyFhrcVN_GzQ">Baca ulasan di Google Maps</a></div></div></section>

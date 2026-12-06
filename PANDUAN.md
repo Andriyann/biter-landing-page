@@ -34,6 +34,10 @@ Untuk menerima kejadian ulasan baru secara real-time, Google Business Profile No
 
 Pengunjung mengisi nama, perangkat, model dan keluhan. Tombol membuka percakapan dengan pesan siap pakai; pengunjung tetap harus menekan kirim sendiri di WhatsApp. Form tidak menyimpan data di database. Jika nomor kosong/tidak valid, tampil pemberitahuan dan tidak membuka nomor lain. Tombol WhatsApp bergambar teknisi membuka percakapan langsung saat nomor resmi terisi. Bila nomor kosong, tombol mengarah ke formulir konsultasi.
 
+## Cek status servis
+
+Bagian `/#cek-servis` di beranda menggunakan kode tiket untuk meminta status terkini ke API `https://biter-dashboard.my.id/api/service-status`. Terbitkan API dashboard sebelum menerbitkan fitur cek servis di beranda. Setelah tiket ditemukan, pelanggan dapat membuka WhatsApp dengan kode tiket yang sudah terisi di pesan. Admin dapat mencatat nomor pengirim pada data servis setelah konfirmasi.
+
 ## Deploy sendiri
 
 ### Vercel
@@ -65,7 +69,7 @@ firebase use --add
 firebase deploy --only hosting
 ```
 
-Pilih project khusus landing page. Jika memakai project aplikasi manajemen, gunakan hosting site/target terpisah agar tidak menimpa aplikasi manajemen. Paket ini berdiri sendiri dan tidak tersambung ke database servis. Tidak perlu Firebase Authentication atau Firestore untuk landing page ini.
+Pilih project khusus landing page. Jika memakai project aplikasi manajemen, gunakan hosting site/target terpisah agar tidak menimpa aplikasi manajemen. Landing page tidak perlu akses langsung ke Firebase Authentication atau Firestore. Halaman cek status memakai API dashboard.
 
 ## Pemeriksaan sebelum publikasi
 
