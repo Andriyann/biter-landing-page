@@ -976,13 +976,63 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   align-items: center; gap: clamp(24px, 5vw, 80px);
   padding: clamp(32px, 5vw, 76px) max(24px, calc((100% - 1128px) / 2));
-  background: radial-gradient(ellipse at 76% 30%, #245364, transparent 68%), #0a202d;
+  background:
+    radial-gradient(ellipse at 75% 22%, #205064, transparent 58%),
+    radial-gradient(ellipse at 20% 110%, #114652, transparent 60%), #091d2a;
 }
+
+.workshop-light,
+.workshop-grid {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.workshop-light {
+  left: 78%;
+  top: 34%;
+  width: min(100%, 1200px);
+  height: 125%;
+  translate: -50% -50%;
+  opacity: .5;
+  background: radial-gradient(ellipse, #6cecf32b, transparent 68%);
+}
+
+.workshop-grid {
+  inset: auto -15% 0;
+  height: 54%;
+  background:
+    linear-gradient(90deg, #73dce124 1px, transparent 1px) center / 42px 32px,
+    linear-gradient(#73dce124 1px, transparent 1px) center / 42px 32px;
+  transform: perspective(350px) rotateX(53deg);
+  transform-origin: center bottom;
+  mask-image: radial-gradient(ellipse at 50% 100%, #000 12%, #0008 46%, transparent 75%);
+}
+
+.workshop-hero::before,
+.workshop-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 9%;
+  width: 2px;
+  background: linear-gradient(transparent, #7fdfef39 32% 70%, transparent),
+    linear-gradient(transparent, #7df6f0, #d9ffff, transparent) center -120px / 100% 120px no-repeat;
+  pointer-events: none;
+}
+
+.workshop-hero::before { left: max(9px, calc((100% - 1360px) / 2)); }
+.workshop-hero::after { right: max(9px, calc((100% - 1360px) / 2)); }
+
 .workshop-hero .workshop-copy { width: 100%; margin: 0; padding: 0; container-type: inline-size; }
 .workshop-copy h1 { max-width: none; }
 .workshop-copy h1 em {
   display: inline-block; white-space: nowrap;
   font-size: min(.83em, 11.5cqi); letter-spacing: -.045em;
+  color: #a9ecf1;
+  background: linear-gradient(96deg, #e7fcff, #8fdaf1 52%, #a0ebda);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .workshop-gallery {
   position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 5 / 4;
@@ -990,6 +1040,16 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
   box-shadow: 8px 8px 0 #8cd8df1a;
 }
 .workshop-gallery img { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+.workshop-gallery .workshop-previous { position: absolute; inset: 0; pointer-events: none; }
+.workshop-gallery::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, #d2ffff24 50%, transparent 60%);
+  translate: -110% 0;
+  pointer-events: none;
+}
 .gallery-picker {
   position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; gap: 6px;
   padding: 28px 12px 12px; background: linear-gradient(transparent, #081b29e8);
@@ -1007,8 +1067,39 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
 @media (max-width: 760px) {
   .workshop-hero { grid-template-columns: minmax(0, 1fr); padding: 34px 20px 26px; }
   .workshop-gallery { aspect-ratio: 16 / 10; }
+  .workshop-grid { opacity: .65; }
+  .workshop-hero::before,
+  .workshop-hero::after { width: 1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .workshop-enter .workshop-copy > * {
+    animation: workshop-reveal .75s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .workshop-enter .workshop-copy h1 { animation-delay: .1s; }
+  .workshop-enter .workshop-copy .lead { animation-delay: .19s; }
+  .workshop-enter .workshop-copy .actions { animation-delay: .27s; }
+  .workshop-enter .workshop-gallery {
+    animation: workshop-frame-in 1s .08s cubic-bezier(.18,.72,.3,1) backwards;
+  }
+  .workshop-enter .workshop-gallery::before { animation: workshop-reflection .95s .36s ease-out; }
+  .workshop-hero.visual-playing::before,
+  .workshop-hero.visual-playing::after { animation: workshop-signal 5.4s linear infinite; }
+  .workshop-hero.visual-playing::after { animation-delay: -2.7s; }
+
+  @keyframes workshop-reveal {
+    from { opacity: 0; translate: 0 22px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes workshop-frame-in {
+    from { opacity: .35; clip-path: inset(6% 0 9% 9% round 24px); translate: 18px 0; }
+    to { opacity: 1; clip-path: inset(0 round 36px 10px); translate: 0 0; }
+  }
+  @keyframes workshop-reflection { to { translate: 110% 0; } }
+  @keyframes workshop-signal {
+    0%, 8% { background-position: center, center -120px; }
+    80%, 100% { background-position: center, center calc(100% + 120px); }
+  }
+
   @keyframes section-enter { from { opacity: .65; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
   .section-enter { animation: section-enter .48s cubic-bezier(.2,.8,.2,1); }
   .repair-catalog svg, .footer-socials .social-icon, .button, .visit-inner a { transition: translate .2s, background-color .2s; }
@@ -1022,6 +1113,19 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
       animation: reading-progress linear both; animation-timeline: scroll(root); }
     @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .workshop-gallery {
+    transform: perspective(850px) rotateX(var(--workshop-tilt-x, 0deg)) rotateY(var(--workshop-tilt-y, 0deg));
+    transition: transform .32s cubic-bezier(.2,.72,.3,1);
+  }
+  .workshop-light { transition: opacity .32s ease; }
+  .workshop-hero[data-pointer] .workshop-light {
+    transform: translate3d(var(--workshop-light-x, 0px), var(--workshop-light-y, 0px), 0);
+    opacity: 1;
+  }
+  html[data-motion-paused] .workshop-gallery,
+  html[data-motion-paused] .workshop-light { transition: none; }
 }
 #message-preview { margin: 8px 0 16px; padding: 10px 14px; border-inline-start: 3px solid #83d7e6; background: #ffffff0d; }
 #message-preview p { margin-bottom: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }

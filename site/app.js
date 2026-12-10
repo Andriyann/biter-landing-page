@@ -674,17 +674,77 @@ if (repairTour) {
 
 const gallery = document.querySelector('.gallery-picker');
 const workshopImage = $('workshop-image');
+const workshopHero = gallery.closest('.workshop-hero');
+const workshopGallery = workshopImage.parentElement;
 const galleryButtons = [...gallery.querySelectorAll('button')];
-function selectWorkshopPhoto(button) {
-  for (const choice of galleryButtons) choice.setAttribute('aria-pressed', String(choice === button));
-  workshopImage.src = './' + button.dataset.photo;
-  workshopImage.alt = translate(button.dataset.alt);
-  if (!motionPreference.matches) {
-    workshopImage.getAnimations().forEach(animation => animation.cancel());
-    workshopImage.animate([{ opacity: .7, transform: 'scale(1.025)' }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: 340, easing: 'ease-out' });
+let photoSelection = 0;
+let photoFade;
+async function selectWorkshopPhoto(button) {
+  const selection = ++photoSelection;
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  const incoming = new Image();
+  incoming.src = './' + button.dataset.photo;
+  try { await incoming.decode(); } catch { return; }
+  if (selection !== photoSelection) return;
+
+  photoFade?.cancel();
+  if (canAutoplay()) {
+    const outgoing = new Image();
+    outgoing.className = 'workshop-previous';
+    outgoing.alt = '';
+    outgoing.setAttribute('aria-hidden', 'true');
+    outgoing.src = workshopImage.src;
+    workshopImage.after(outgoing);
+    const fade = outgoing.animate(
+      [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 1.055 }],
+      { duration: 720, easing: 'cubic-bezier(.22, .61, .36, 1)', fill: 'both' }
+    );
+    photoFade = fade;
+    fade.onfinish = fade.oncancel = () => {
+      outgoing.remove();
+      if (photoFade === fade) photoFade = undefined;
+    };
   }
+  for (const choice of galleryButtons) choice.setAttribute('aria-pressed', String(choice === button));
+  workshopImage.src = incoming.src;
+  workshopImage.alt = translate(button.dataset.alt);
 }
+
+const workshopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+let workshopFrame = 0;
+function resetWorkshopDepth() {
+  cancelAnimationFrame(workshopFrame);
+  workshopFrame = 0;
+  workshopHero.removeAttribute('data-pointer');
+  workshopGallery.style.removeProperty('--workshop-tilt-x');
+  workshopGallery.style.removeProperty('--workshop-tilt-y');
+}
+workshopHero.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || !workshopPointer.matches || !canAutoplay() || workshopFrame) return;
+  workshopFrame = requestAnimationFrame(() => {
+    workshopFrame = 0;
+    const bounds = workshopHero.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    workshopHero.style.setProperty('--workshop-light-x', `${(x - 0.78) * bounds.width}px`);
+    workshopHero.style.setProperty('--workshop-light-y', `${(y - 0.34) * bounds.height}px`);
+    workshopHero.setAttribute('data-pointer', '');
+    workshopGallery.style.setProperty('--workshop-tilt-x', `${(0.5 - y) * 5}deg`);
+    workshopGallery.style.setProperty('--workshop-tilt-y', `${(x - 0.5) * 7}deg`);
+  });
+});
+workshopHero.addEventListener('pointerleave', resetWorkshopDepth);
+workshopHero.addEventListener('pointercancel', resetWorkshopDepth);
+workshopGallery.addEventListener('animationend', event => {
+  if (event.animationName === 'workshop-frame-in') workshopHero.classList.remove('workshop-enter');
+});
+workshopPointer.addEventListener('change', resetWorkshopDepth);
+document.addEventListener('biter-autoplay', () => {
+  if (canAutoplay()) return;
+  resetWorkshopDepth();
+  photoFade?.cancel();
+  workshopHero.classList.remove('workshop-enter');
+});
 let galleryTimer;
 let galleryPlaying = false;
 function scheduleGallery() {
@@ -697,6 +757,7 @@ function scheduleGallery() {
   }, 5500);
 }
 watchPlayback(workshopImage, running => { galleryPlaying = running; scheduleGallery(); });
+watchPlayback(workshopHero, running => workshopHero.classList.toggle('visual-playing', running));
 gallery.addEventListener('focusin', scheduleGallery);
 gallery.addEventListener('focusout', () => requestAnimationFrame(scheduleGallery));
 for (const button of galleryButtons) button.addEventListener('click', () => {
@@ -728,11 +789,13 @@ for (const link of document.querySelectorAll('.repair-inquiry')) {
 const entrances = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
-    entry.target.classList.add('section-enter');
+    if (entry.target === workshopHero) {
+      if (canAutoplay()) workshopHero.classList.add('workshop-enter');
+    } else entry.target.classList.add('section-enter');
     entrances.unobserve(entry.target);
   }
 });
-for (const panel of document.querySelectorAll('.workshop-copy, .workshop-gallery, .visit-inner, .anatomy-intro, .anatomy-bench, .sectionhead, .cards article, .repair-menu > div, .repair-catalog li, .service-process h2, .reviews h2, .location > div, .contact > div, #consult, .faq-intro, .faq-questions, .footer-inner > div')) entrances.observe(panel);
+for (const panel of document.querySelectorAll('.workshop-hero, .visit-inner, .anatomy-intro, .anatomy-bench, .sectionhead, .cards article, .repair-menu > div, .repair-catalog li, .service-process h2, .reviews h2, .location > div, .contact > div, #consult, .faq-intro, .faq-questions, .footer-inner > div')) entrances.observe(panel);
 
 for (const visual of document.querySelectorAll('.repair-catalog, .distance-art, .faq-mascot, .contact, .footer-inner')) {
   watchPlayback(visual, running => visual.classList.toggle('visual-playing', running));
