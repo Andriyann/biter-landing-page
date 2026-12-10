@@ -1,6 +1,7 @@
 'use strict';
 
 const englishCopy = {
+  "Sudah punya tiket? Cek status servis": "Already have a ticket? Track your repair",
   "Cek Status": "Track Repair",
   "Cek status servis": "Track your repair",
   "Di mana kode tiket saya?": "Where is my ticket code?",

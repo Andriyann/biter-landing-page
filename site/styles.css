@@ -1051,6 +1051,84 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
 }
 .gallery-picker { z-index: 1; }
 
+.workshop-hero::before,
+.workshop-hero::after,
+.anatomy::before,
+.anatomy::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.workshop-hero::before {
+  inset: 0;
+  background: radial-gradient(circle, #a6ddea66 1px, transparent 1.5px) left top / 19px 19px;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 32% 70%, #000 100%);
+  opacity: .46;
+}
+
+.workshop-tracking {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: #afe2ee;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.workshop-tracking a {
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+
+.workshop-tracking a:hover { color: white; }
+
+.anatomy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: none;
+  padding-block: clamp(44px, 5vw, 76px);
+  padding-inline: max(20px, calc((100% - 1128px) / 2), min(5vw, 36px));
+  background:
+    radial-gradient(ellipse at 76% 16%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 62%),
+    var(--surface);
+}
+
+.anatomy::before {
+  inset: 0;
+  background: radial-gradient(circle, var(--accent) .9px, transparent 1.4px) left top / 20px 20px;
+  mask-image: linear-gradient(90deg, #000, transparent 30% 73%, #000);
+  opacity: .16;
+}
+
+.anatomy-intro {
+  align-self: start;
+  padding-top: clamp(0px, 2vw, 24px);
+}
+
+@media (min-width: 1340px) {
+  .workshop-hero::after,
+  .anatomy::after {
+    inset: 0;
+    --doodle-offset: clamp(10px, calc((100vw - 1340px) / 14), 38px);
+    --doodle-width: clamp(88px, calc((100vw - 1128px) / 2 - 32px), 188px);
+    background:
+      url("./doodle-solder-station.webp") left var(--doodle-offset) top 24% / var(--doodle-width) auto no-repeat,
+      url("./doodle-precision-tweezers.webp") right var(--doodle-offset) bottom 14% / var(--doodle-width) auto no-repeat;
+    opacity: .76;
+  }
+
+  .anatomy::after {
+    background:
+      url("./doodle-inspection-microscope.webp") left var(--doodle-offset) top 22% / var(--doodle-width) auto no-repeat,
+      url("./doodle-thermal-paste.webp") right var(--doodle-offset) bottom 17% / var(--doodle-width) auto no-repeat;
+    opacity: .55;
+  }
+}
+
 #autoplay-toggle { color: var(--action-ink); min-height: 44px; }
 .lab-title { display: block; margin-top: .75rem; color: #bdeaf5; }
 @media (prefers-reduced-motion: no-preference) {
