@@ -143,36 +143,40 @@ const carousel = $('review-carousel');
 const previousReview = $('review-prev');
 const nextReview = $('review-next');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-const autoplayToggle = $('autoplay-toggle');
-let autoplayPaused = false;
-try { autoplayPaused = localStorage.getItem('biter-autoplay') === 'paused'; } catch {}
 function canAutoplay() {
-  return !autoplayPaused && !motionPreference.matches && !document.hidden;
+  return !motionPreference.matches && !document.hidden;
 }
 function refreshAutoplay() {
   document.documentElement.toggleAttribute('data-motion-paused', !canAutoplay());
-  autoplayToggle.hidden = motionPreference.matches;
-  autoplayToggle.textContent = translate(autoplayPaused ? 'Lanjutkan animasi' : 'Jeda animasi');
   document.dispatchEvent(new Event('biter-autoplay'));
 }
-autoplayToggle.addEventListener('click', () => {
-  autoplayPaused = !autoplayPaused;
-  try { localStorage.setItem('biter-autoplay', autoplayPaused ? 'paused' : 'playing'); } catch {}
-  refreshAutoplay();
-});
 motionPreference.addEventListener('change', refreshAutoplay);
 document.addEventListener('visibilitychange', refreshAutoplay);
-document.addEventListener('biter-language', refreshAutoplay);
 refreshAutoplay();
 
+const playback = new Map();
+const playbackObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const panel = playback.get(entry.target);
+    panel.visible = entry.isIntersecting;
+    panel.update(panel.visible && canAutoplay());
+  }
+});
+document.addEventListener('biter-autoplay', () => {
+  for (const panel of playback.values()) panel.update(panel.visible && canAutoplay());
+});
 function watchPlayback(element, update) {
-  let visible = false;
-  const sync = () => update(visible && canAutoplay());
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(element);
-  document.addEventListener('biter-autoplay', sync);
+  playback.set(element, { visible: false, update });
+  playbackObserver.observe(element);
+}
+
+for (const section of document.querySelectorAll('main > section, .visit-strip, .site-footer')) {
+  const backdrop = document.createElement('span');
+  backdrop.className = 'section-motion';
+  backdrop.setAttribute('aria-hidden', 'true');
+  section.classList.add('motion-section');
+  section.append(backdrop);
+  watchPlayback(backdrop, running => backdrop.classList.toggle('motion-active', running));
 }
 
 const serviceVideos = [...document.querySelectorAll('#layanan .service-photo')];
@@ -757,7 +761,6 @@ function scheduleGallery() {
   }, 5500);
 }
 watchPlayback(workshopImage, running => { galleryPlaying = running; scheduleGallery(); });
-watchPlayback(workshopHero, running => workshopHero.classList.toggle('visual-playing', running));
 gallery.addEventListener('focusin', scheduleGallery);
 gallery.addEventListener('focusout', () => requestAnimationFrame(scheduleGallery));
 for (const button of galleryButtons) button.addEventListener('click', () => {

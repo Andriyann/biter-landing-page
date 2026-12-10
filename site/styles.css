@@ -1009,20 +1009,63 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
   mask-image: radial-gradient(ellipse at 50% 100%, #000 12%, #0008 46%, transparent 75%);
 }
 
-.workshop-hero::before,
-.workshop-hero::after {
-  content: "";
+.motion-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-motion {
+  --motion-cyan: #00b9ec19;
+  --motion-mint: #2abbab16;
   position: absolute;
   z-index: -1;
-  inset-block: 9%;
-  width: 2px;
-  background: linear-gradient(transparent, #7fdfef39 32% 70%, transparent),
-    linear-gradient(transparent, #7df6f0, #d9ffff, transparent) center -120px / 100% 120px no-repeat;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
   pointer-events: none;
 }
 
-.workshop-hero::before { left: max(9px, calc((100% - 1360px) / 2)); }
-.workshop-hero::after { right: max(9px, calc((100% - 1360px) / 2)); }
+[data-theme="dark"] .section-motion {
+  --motion-cyan: #56d5ed1e;
+  --motion-mint: #56dbba17;
+}
+
+.section-motion::before,
+.section-motion::after {
+  content: "";
+  position: absolute;
+  width: max(260px, 64%);
+  height: max(160px, 95%);
+  border-radius: 50%;
+}
+
+.section-motion::before {
+  top: -36%;
+  left: -28%;
+  background: radial-gradient(ellipse closest-side, var(--motion-cyan), transparent);
+}
+
+.section-motion::after {
+  right: -26%;
+  bottom: -38%;
+  background: radial-gradient(ellipse closest-side, var(--motion-mint), transparent);
+}
+
+.workshop-hero .section-motion {
+  --motion-cyan: #379ccb66;
+  --motion-mint: #58e6bd54;
+}
+
+.workshop-hero .section-motion::before {
+  top: -19%;
+  left: -34%;
+}
+
+.workshop-hero .section-motion::after {
+  right: -30%;
+  bottom: -25%;
+}
 
 .workshop-hero .workshop-copy { width: 100%; margin: 0; padding: 0; container-type: inline-size; }
 .workshop-copy h1 { max-width: none; }
@@ -1068,10 +1111,19 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
   .workshop-hero { grid-template-columns: minmax(0, 1fr); padding: 34px 20px 26px; }
   .workshop-gallery { aspect-ratio: 16 / 10; }
   .workshop-grid { opacity: .65; }
-  .workshop-hero::before,
-  .workshop-hero::after { width: 1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .section-motion.motion-active::before {
+    animation: ambient-drift 10s cubic-bezier(.45,0,.55,1) infinite alternate;
+  }
+  .section-motion.motion-active::after {
+    animation: ambient-drift 13s -3s cubic-bezier(.45,0,.55,1) infinite alternate-reverse;
+  }
+  @keyframes ambient-drift {
+    from { transform: translate3d(-3%, 5%, 0) scale(.84); opacity: .44; }
+    to { transform: translate3d(26%, -12%, 0) scale(1.22); opacity: 1; }
+  }
+
   .workshop-enter .workshop-copy > * {
     animation: workshop-reveal .75s cubic-bezier(.2,.75,.25,1) both;
   }
@@ -1082,10 +1134,6 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
     animation: workshop-frame-in 1s .08s cubic-bezier(.18,.72,.3,1) backwards;
   }
   .workshop-enter .workshop-gallery::before { animation: workshop-reflection .95s .36s ease-out; }
-  .workshop-hero.visual-playing::before,
-  .workshop-hero.visual-playing::after { animation: workshop-signal 5.4s linear infinite; }
-  .workshop-hero.visual-playing::after { animation-delay: -2.7s; }
-
   @keyframes workshop-reveal {
     from { opacity: 0; translate: 0 22px; }
     to { opacity: 1; translate: 0 0; }
@@ -1095,11 +1143,6 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
     to { opacity: 1; clip-path: inset(0 round 36px 10px); translate: 0 0; }
   }
   @keyframes workshop-reflection { to { translate: 110% 0; } }
-  @keyframes workshop-signal {
-    0%, 8% { background-position: center, center -120px; }
-    80%, 100% { background-position: center, center calc(100% + 120px); }
-  }
-
   @keyframes section-enter { from { opacity: .65; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
   .section-enter { animation: section-enter .48s cubic-bezier(.2,.8,.2,1); }
   .repair-catalog svg, .footer-socials .social-icon, .button, .visit-inner a { transition: translate .2s, background-color .2s; }
@@ -1155,7 +1198,6 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
 }
 .gallery-picker { z-index: 1; }
 
-#autoplay-toggle { color: var(--action-ink); min-height: 44px; }
 .lab-title { display: block; margin-top: .75rem; color: #bdeaf5; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes bench-lift { 0%, 70%, 100% { translate: 0 0; } 35% { translate: 0 -5px; } }

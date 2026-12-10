@@ -152,8 +152,6 @@ const englishCopy = {
   "Port Charging": "Charging port",
   "Mikrofon": "Microphone",
   "Vibrator": "Vibration motor",
-  "Jeda animasi": "Pause animations",
-  "Lanjutkan animasi": "Resume animations",
   "Langkah berikutnya": "Next step",
   "Jeda": "Pause",
   "ANATOMI LAPTOP": "LAPTOP ANATOMY",
