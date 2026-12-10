@@ -170,6 +170,47 @@ function watchPlayback(element, update) {
   playbackObserver.observe(element);
 }
 
+const menuSections = new Set(sectionLinks.map(link => $(link.hash.slice(1))));
+let menuArrivalTarget;
+let menuArrivalTimer;
+const menuArrivalObserver = new IntersectionObserver(entries => {
+  if (!entries.some(entry => entry.target === menuArrivalTarget && entry.isIntersecting)) return;
+  menuArrivalObserver.disconnect();
+  if (!canAutoplay()) {
+    clearMenuArrival();
+    return;
+  }
+  clearTimeout(menuArrivalTimer);
+  for (const panel of menuArrivalTarget.querySelectorAll('.section-enter')) {
+    panel.classList.remove('section-enter');
+  }
+  menuArrivalTarget.classList.add('menu-arriving');
+  menuArrivalTimer = setTimeout(clearMenuArrival, 1450);
+}, { rootMargin: '-14% 0px -32% 0px' });
+
+function clearMenuArrival() {
+  clearTimeout(menuArrivalTimer);
+  menuArrivalObserver.disconnect();
+  menuArrivalTarget?.classList.remove('menu-arriving');
+  menuArrivalTarget = null;
+}
+
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || !canAutoplay()) return;
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || link.target || link.hasAttribute('download')) return;
+  const target = $(link.hash.slice(1));
+  if (!menuSections.has(target)) return;
+  clearMenuArrival();
+  menuArrivalTarget = target;
+  menuArrivalObserver.observe(target);
+  menuArrivalTimer = setTimeout(clearMenuArrival, 3200);
+});
+document.addEventListener('biter-autoplay', () => {
+  if (!canAutoplay()) clearMenuArrival();
+});
+
 for (const section of document.querySelectorAll('main > section, .visit-strip, .site-footer')) {
   const backdrop = document.createElement('span');
   backdrop.className = 'section-motion';
@@ -794,7 +835,9 @@ const entrances = new IntersectionObserver(entries => {
     if (!entry.isIntersecting) continue;
     if (entry.target === workshopHero) {
       if (canAutoplay()) workshopHero.classList.add('workshop-enter');
-    } else entry.target.classList.add('section-enter');
+    } else if (!menuArrivalTarget?.contains(entry.target)) {
+      entry.target.classList.add('section-enter');
+    }
     entrances.unobserve(entry.target);
   }
 });

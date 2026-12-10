@@ -1170,6 +1170,95 @@ header nav .navcta[aria-current="location"] { outline: 2px solid var(--accent); 
   html[data-motion-paused] .workshop-gallery,
   html[data-motion-paused] .workshop-light { transition: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-arriving :is(#anatomy-title, #tracking-title, #repair-menu-title, #review-heading,
+    .sectionhead h2, #hours-heading),
+  #konsultasi.menu-arriving h2,
+  #lokasi.menu-arriving .eyebrow {
+    animation: menu-title-in .58s cubic-bezier(.2,.75,.24,1) both;
+  }
+
+  #anatomi.menu-arriving .anatomy-bench {
+    animation: menu-device-in .8s .05s cubic-bezier(.16,.72,.26,1) both;
+  }
+
+  #layanan.menu-arriving .cards article {
+    animation: menu-media-in .66s var(--menu-delay, .08s) cubic-bezier(.22,.68,.3,1) both;
+  }
+
+  #profil.menu-arriving .repair-catalog li {
+    animation: menu-list-in .52s var(--menu-delay, .08s) cubic-bezier(.2,.7,.3,1) both;
+  }
+
+  #cek-servis.menu-arriving .tracking-bench::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(transparent 37%, #82eff034 48%, #c4ffff9c 50%, #82eff034 52%, transparent 64%);
+    pointer-events: none;
+    animation: menu-ticket-scan .95s .1s ease-in-out both;
+  }
+
+  #cek-servis.menu-arriving .tracking-form {
+    animation: menu-focus-ring .82s .15s ease-out;
+  }
+
+  #ulasan.menu-arriving .review-grid .quote:nth-child(-n+4) {
+    animation: menu-review-in .62s var(--menu-delay, .08s) cubic-bezier(.2,.74,.3,1) both;
+  }
+
+  #lokasi.menu-arriving .map {
+    animation: menu-map-in .75s .06s cubic-bezier(.2,.7,.26,1) both;
+  }
+
+  #konsultasi.menu-arriving #consult {
+    animation: menu-form-in .68s .09s cubic-bezier(.2,.72,.28,1) both;
+  }
+
+  .menu-arriving :is(.cards article, .repair-catalog li, .review-grid .quote):nth-child(2) { --menu-delay: .16s; }
+  .menu-arriving :is(.cards article, .repair-catalog li, .review-grid .quote):nth-child(3) { --menu-delay: .24s; }
+  .menu-arriving :is(.repair-catalog li, .review-grid .quote):nth-child(4) { --menu-delay: .32s; }
+
+  @keyframes menu-title-in {
+    from { opacity: .65; translate: 0 9px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes menu-device-in {
+    from { opacity: .68; transform: perspective(900px) rotateY(-9deg) scale(.96); }
+    to { opacity: 1; transform: perspective(900px) rotateY(0) scale(1); }
+  }
+  @keyframes menu-media-in {
+    from { opacity: .55; clip-path: inset(0 0 10% 0 round 14px); translate: 0 13px; }
+    to { opacity: 1; clip-path: inset(0 round 14px); translate: 0 0; }
+  }
+  @keyframes menu-list-in {
+    from { opacity: .56; clip-path: inset(0 19% 0 0); translate: -8px 0; }
+    to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+  }
+  @keyframes menu-ticket-scan {
+    from { opacity: 0; translate: 0 -60%; }
+    22%, 68% { opacity: 1; }
+    to { opacity: 0; translate: 0 60%; }
+  }
+  @keyframes menu-focus-ring {
+    0%, 100% { outline: 2px solid transparent; outline-offset: 4px; }
+    45% { outline: 2px solid var(--accent); outline-offset: 1px; }
+  }
+  @keyframes menu-review-in {
+    from { opacity: .6; translate: 0 12px; scale: .985; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes menu-map-in {
+    from { opacity: .64; clip-path: inset(8% 3% 8% 3% round 18px); }
+    to { opacity: 1; clip-path: inset(0 round 18px); }
+  }
+  @keyframes menu-form-in {
+    from { opacity: .6; translate: 12px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
 #message-preview { margin: 8px 0 16px; padding: 10px 14px; border-inline-start: 3px solid #83d7e6; background: #ffffff0d; }
 #message-preview p { margin-bottom: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
